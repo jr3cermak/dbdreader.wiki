@@ -10,39 +10,38 @@ import os
 import pandas as pd
 
 # Invoke dbdreader on sbd file
-    sbdf = "%s%s" % (os.path.join("binary", bn), ".sbd")
-    sbd = dbdreader.DBD(sbdf, cacheDir=cache_dir, skip_initial_line=False)
+sbdf = "%s%s" % (os.path.join("binary", bn), ".sbd")
+sbd = dbdreader.DBD(sbdf, cacheDir=cache_dir, skip_initial_line=False)
 
-    # Invoke dbdreader on tbd file
-    tbdf = "%s%s" % (os.path.join("binary", bn), ".tbd")
-    tbd = dbdreader.DBD(tbdf, cacheDir=cache_dir, skip_initial_line=False)
+# Invoke dbdreader on tbd file
+tbdf = "%s%s" % (os.path.join("binary", bn), ".tbd")
+tbd = dbdreader.DBD(tbdf, cacheDir=cache_dir, skip_initial_line=False)
 
-    # Simulate: dba_merge
+# Simulate: dba_merge
 
-    sbd_data = pd.DataFrame()
-    for col in sbd.parameterNames:
-        tm, data = sbd.get(col, return_nans=True, decimalLatLon=False)
-        sbd_data[col] = data
+sbd_data = pd.DataFrame()
+for col in sbd.parameterNames:
+    tm, data = sbd.get(col, return_nans=True, decimalLatLon=False)
+    sbd_data[col] = data
 
-    sbd_data = sbd_data.set_index('m_present_time')
-    sbd.close()
+sbd_data = sbd_data.set_index('m_present_time')
+sbd.close()
 
-    tbd_data = pd.DataFrame()
-    for col in tbd.parameterNames:
-        tm, data = tbd.get(col, return_nans=True, decimalLatLon=False)
-        tbd_data[col] = data
-        if col == 'sci_m_present_time':
-            # Create a duplicate column for merging
-            tbd_data['m_present_time'] = data
+tbd_data = pd.DataFrame()
+for col in tbd.parameterNames:
+    tm, data = tbd.get(col, return_nans=True, decimalLatLon=False)
+    tbd_data[col] = data
+    if col == 'sci_m_present_time':
+        # Create a duplicate column for merging
+        tbd_data['m_present_time'] = data
 
-    tbd_data = tbd_data.set_index('m_present_time')
-    tbd.close()
+tbd_data = tbd_data.set_index('m_present_time')
+tbd.close()
 
-    dbd_data = pd.merge(sbd_data, tbd_data, on=['m_present_time'], how='outer', sort=True)
-    dbd_data = dbd_data.reset_index()
+dbd_data = pd.merge(sbd_data, tbd_data, on=['m_present_time'], how='outer', sort=True)
+dbd_data = dbd_data.reset_index()
 
-    # dbd_data now contains a data frame equivalent to the converted ascii as obtained via dba_merge
-
+# dbd_data now contains a data frame equivalent to the converted ascii as obtained via dba_merge
 ```
 
 Equivalent to:
